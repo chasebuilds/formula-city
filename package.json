@@ -1,0 +1,13 @@
+{
+  "name": "formula-city",
+  "version": "1.0.0",
+  "description": "Turn a spreadsheet into a glowing night city: formulas are light pipes, errors are cracked towers you fix.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "chasebuilds",
+  "homepage": "https://chasebuilds.github.io/formula-city/",
+  "repository": { "type": "git", "url": "https://github.com/chasebuilds/formula-city.git" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}

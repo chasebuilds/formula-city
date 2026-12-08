@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>formula-city: your spreadsheet as a glowing night city</title>
+<meta name="description" content="Drop in a spreadsheet and watch its formulas become a glowing isometric city. Break a formula and the building cracks. Everything runs in your browser.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1446'/%3E%3Cpath d='M8 24V14l5-3v13M14 24V8l6-3v19M21 24V13l4-2v13' fill='none' stroke='%235eead4' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="city" role="img" aria-label="Isometric city built from the spreadsheet. Each building is a cell, glowing pipes are formulas."></canvas>
+
+<div class="top">
+  <header class="bar glass">
+    <h1 class="brand"><span class="logo" aria-hidden="true"></span>formula-city</h1>
+    <nav class="presets" aria-label="Example cities">
+      <button class="pill" data-preset="coffee" aria-pressed="true">Coffee shop budget</button>
+      <button class="pill" data-preset="broken" aria-pressed="false">Broken forecast</button>
+      <button class="pill" data-preset="invoice" aria-pressed="false">Invoice</button>
+    </nav>
+    <div class="actions">
+      <button class="pill accent" id="loadBtn" type="button">Load</button>
+      <button class="icon" id="shareBtn" type="button" aria-label="Copy shareable link">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
+      </button>
+      <button class="icon" id="themeBtn" type="button" aria-label="Toggle dawn and night theme" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="problems" class="chip glass" hidden role="status"><span class="dot" aria-hidden="true"></span><span id="problemsText"></span></div>
+</div>
+
+<aside id="panel" class="panel glass" hidden aria-label="Cell inspector">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="phead">
+    <div><span class="paddr" id="pAddr"></span><span class="pkind" id="pKind"></span></div>
+    <button class="icon sm" id="closePanel" type="button" aria-label="Close inspector (Esc)">&times;</button>
+  </div>
+  <div class="presult" id="pResult"></div>
+  <label class="flabel" for="formula">Formula or value</label>
+  <div class="frow">
+    <input id="formula" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+    <button class="pill accent" id="applyBtn" type="button">Apply</button>
+  </div>
+  <p class="phelp" id="pHelp"></p>
+  <div class="pactions"><button class="pill ghost" id="hintBtn" type="button">Hint</button></div>
+  <div class="legend">
+    <span><i class="sw up"></i>upstream <b id="pUp">0</b></span>
+    <span><i class="sw down"></i>downstream <b id="pDown">0</b></span>
+  </div>
+</aside>
+
+<div id="tip" class="tip glass" hidden role="tooltip">
+  <div class="tipa" id="tipAddr"></div>
+  <code id="tipFormula"></code>
+  <div class="tipr" id="tipResult"></div>
+</div>
+
+<p class="hint" id="hint">Click a building to trace it. Drag to pan, scroll to zoom, double-click to reset.</p>
+
+<dialog id="loadDlg" class="dlg glass" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">Load your own city</h2>
+  <p class="privacy">Your file never leaves this tab. Nothing is uploaded.</p>
+  <label class="flabel" for="pasteBox">Paste cells, one per line</label>
+  <textarea id="pasteBox" rows="8" spellcheck="false" placeholder="A1: Rent&#10;B1: 1200&#10;B2: 300&#10;B3: =SUM(B1:B2)"></textarea>
+  <p class="dmsg" id="dlgMsg" role="alert"></p>
+  <div class="drow">
+    <label class="pill ghost filebtn">Choose .xlsx<input type="file" id="fileInput" accept=".xlsx,.txt,text/plain"></label>
+    <span class="grow"></span>
+    <button class="pill ghost" id="dlgCancel" type="button">Cancel</button>
+    <button class="pill accent" id="dlgLoad" type="button">Build city</button>
+  </div>
+  <p class="small">You can also drop an .xlsx anywhere on the page.</p>
+</dialog>
+
+<div id="drop" class="drop" hidden><div class="glass">Drop an .xlsx to build its city</div></div>
+<div id="cells" class="sr" role="group" aria-label="Buildings (Tab to move, Enter to trace, Esc to clear)"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="toast" class="toast glass" role="status"></div>
+<noscript><p class="ns">formula-city needs JavaScript to draw the city.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

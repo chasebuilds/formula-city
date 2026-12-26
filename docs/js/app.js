@@ -1,7 +1,7 @@
 import { Graph } from './graph.js';
 import { Renderer } from './render.js';
 import { PRESETS } from './presets.js';
-import { parseText, toText, MAX_CELLS } from './text.js';
+import { parseText, toText, MAX_CELLS, isApplyKey } from './text.js';
 import { readXlsx } from './xlsx.js';
 import { encodeState, decodeState, TooLargeError } from './share.js';
 import { isErr } from './formula.js';
@@ -203,7 +203,7 @@ function applyEdit() {
   syncHash();
 }
 
-$('formula').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyEdit(); } });
+$('formula').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault(); if (isApplyKey(e)) applyEdit(); });
 $('applyBtn').addEventListener('click', applyEdit);
 $('closePanel').addEventListener('click', () => clearTrace());
 $('hintBtn').addEventListener('click', () => {

@@ -23,3 +23,9 @@ export function toText(cells) {
   rows.sort((x, y) => x.row - y.row || x.col - y.col);
   return rows.map((r) => `${r.addr}: ${r.raw}`).join('\n');
 }
+
+// Enter in the formula box applies the edit once: not again while the key is
+// held (auto-repeat), and not while an IME is still composing text.
+export function isApplyKey(e) {
+  return e.key === 'Enter' && !e.repeat && !e.isComposing;
+}

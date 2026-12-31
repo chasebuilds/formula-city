@@ -43,7 +43,7 @@ Building height is `10 * (1 + log10(1 + |value|))` (clamped). Text cells are fla
 
 ## Supported functions
 
-`SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `IF`, `ROUND`, `ABS`, `IFERROR`, plus `+ - * / ^ &`, comparisons, unary minus and parentheses. See [LIMITATIONS.md](LIMITATIONS.md) for what is not supported.
+`SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `IF`, `ROUND`, `ABS`, `IFERROR`, plus `+ - * / ^ &`, comparisons, unary minus, percent (`=B2*8%`) and parentheses. See [LIMITATIONS.md](LIMITATIONS.md) for what is not supported.
 
 ## Privacy
 

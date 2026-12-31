@@ -160,3 +160,26 @@ test('ROUND does not misround values just under a half', () => {
   assert.equal(run('ROUND(-0.49999999999,0)'), -0);
   assert.equal(run('ROUND(0.5,0)'), 1);
 });
+
+test('percent is a postfix operator that binds tighter than everything else', () => {
+  assert.equal(run('8%'), 0.08);
+  assert.equal(run('A1*5%'), 0.5);
+  assert.equal(run('A2%'), 0.2);
+  assert.equal(run('(A1+A2)%'), 0.3);
+  assert.equal(run('-50%'), -0.5);
+  assert.equal(run('4^50%'), 2);
+  assert.equal(run('100%%'), 0.01);
+  assert.equal(run('SUM(A1:A3)*10%'), 6);
+});
+
+test('percent passes errors through, rejects words and still needs an operand', () => {
+  assert.equal(code(run('(1/0)%')), '#DIV/0!');
+  assert.equal(code(run('B1%')), '#VALUE!');
+  assert.equal(code(run('%5')), '#ERROR!');
+  assert.equal(code(run('5%5')), '#ERROR!');
+  assert.equal(run('"5%"*2'), 0.1);
+});
+
+test('collectRefs looks inside a percent', () => {
+  assert.deepEqual(collectRefs(parse('A1%*2')).map((r) => r.addr), ['A1']);
+});

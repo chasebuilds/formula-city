@@ -128,10 +128,10 @@ D5: =B5*C5
 A6: Subtotal
 D6: =SUM(D2:D5)
 A7: Discount
-B7: 0.1
+B7: 10%
 D7: =ROUND(D6*B7,2)
 A8: Tax
-B8: 0.08
+B8: 8%
 D8: =ROUND((D6-D7)*B8,2)
 A9: Total
 D9: =D6-D7+D8`,

@@ -50,7 +50,7 @@ export function tokenize(src) {
     } else if ((m = NAME_TOKEN.exec(rest))) {
       out.push({ t: 'name', v: m[0] });
       i += m[0].length;
-    } else if ((m = /^(<=|>=|<>|[=<>+\-*\/^&(),])/.exec(rest))) {
+    } else if ((m = /^(<=|>=|<>|[=<>+\-*\/^&(),%])/.exec(rest))) {
       out.push({ t: 'op', v: m[0] });
       i += m[0].length;
     } else {
@@ -61,7 +61,7 @@ export function tokenize(src) {
 }
 
 // ---- parser -------------------------------------------------------------
-// Precedence (low to high): comparison, &, + -, * /, ^, unary -, primary.
+// Precedence (low to high): comparison, &, + -, * /, ^, unary -, postfix %, primary.
 // Unary minus binds tighter than ^ (as in Excel): -2^2 = 4.
 export function parse(src) {
   const toks = tokenize(src);
@@ -126,7 +126,9 @@ export function parse(src) {
       const op = toks[p++].v;
       return { type: 'unary', op, e: unary() };
     }
-    return primary();
+    let e = primary();
+    while (isOp('%')) { p++; e = { type: 'percent', e }; }
+    return e;
   };
   const pow = bin(unary, ['^']);
   const mul = bin(pow, ['*', '/']);
@@ -145,7 +147,7 @@ export function collectRefs(ast, out = []) {
   if (ast.type === 'ref') out.push({ kind: 'ref', sheet: ast.sheet, addr: ast.addr, col: ast.col, row: ast.row });
   else if (ast.type === 'range') out.push({ kind: 'range', sheet: ast.sheet, range: ast.range });
   else if (ast.type === 'bin') { collectRefs(ast.l, out); collectRefs(ast.r, out); }
-  else if (ast.type === 'unary') collectRefs(ast.e, out);
+  else if (ast.type === 'unary' || ast.type === 'percent') collectRefs(ast.e, out);
   else if (ast.type === 'call') ast.args.forEach((a) => collectRefs(a, out));
   return out;
 }
@@ -156,14 +158,20 @@ export function evaluate(ast, ctx) {
   return ev(ast, ctx);
 }
 
+// "42", "-3.5e2" or "8%" typed as text -> number, otherwise null.
+export function parseNumber(s) {
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(%?)$/i.exec(s);
+  if (!m) return null;
+  return m[2] ? Number(m[1]) / 100 : Number(m[1]);
+}
+
 const num = (v) => {
   if (isErr(v)) return v;
   if (v === null || v === undefined) return 0;
   if (typeof v === 'number') return v;
   if (typeof v === 'boolean') return v ? 1 : 0;
   const s = String(v).trim();
-  if (s !== '' && /^[-+]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return Number(s);
-  return err('#VALUE!');
+  return parseNumber(s) ?? err('#VALUE!');
 };
 
 export function toText(v) {
@@ -206,6 +214,10 @@ function ev(n, ctx) {
       const v = num(ev(n.e, ctx));
       if (isErr(v)) return v;
       return n.op === '-' ? -v : v;
+    }
+    case 'percent': {
+      const v = num(ev(n.e, ctx));
+      return isErr(v) ? v : v / 100;
     }
     case 'bin': {
       const l = ev(n.l, ctx);

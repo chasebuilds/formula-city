@@ -1,14 +1,13 @@
 // Dependency graph: parse cells, order them, detect cycles, recalculate.
 import { parseAddr, makeAddr, rangeSize } from './refs.js';
-import { parse, collectRefs, evaluate, err, isErr, FormulaSyntaxError } from './formula.js';
-
-const NUM_RE = /^[-+]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+import { parse, collectRefs, evaluate, err, isErr, parseNumber, FormulaSyntaxError } from './formula.js';
 
 export function classify(text) {
   const s = String(text ?? '').trim();
   if (s === '') return null;
   if (s[0] === '=' && s.length > 1) return { kind: 'formula', src: s.slice(1) };
-  if (NUM_RE.test(s)) return { kind: 'number', value: Number(s) };
+  const n = parseNumber(s);
+  if (n !== null) return { kind: 'number', value: n };
   return { kind: 'text', value: s };
 }
 

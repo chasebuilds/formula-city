@@ -189,3 +189,20 @@ test('cycle problems point at the first cell by position', () => {
   const graph = g('B2: =A1\nA1: =B2');
   assert.equal(graph.problems().list[0].addr, 'A1');
 });
+
+test('a cell typed as a percent is a number and recalculates its dependents', () => {
+  assert.deepEqual(classify('8%'), { kind: 'number', value: 0.08 });
+  assert.equal(classify('12.5 %').value, 0.125);
+  assert.equal(classify('%').kind, 'text');
+  assert.equal(classify('8%off').kind, 'text');
+  const graph = g('A1: 200\nA2: 8%\nA3: =A1*A2\nA4: =A2%');
+  assert.equal(val(graph, 'A3'), 16);
+  assert.ok(Math.abs(val(graph, 'A4') - 0.0008) < 1e-12);
+  graph.setCell('A2', '10%');
+  assert.equal(val(graph, 'A3'), 20);
+});
+
+test('the invoice preset still totals the same with percent cells', () => {
+  const graph = new Graph(parseText(PRESETS.invoice.text));
+  assert.equal(val(graph, 'D9'), 213.84);
+});
